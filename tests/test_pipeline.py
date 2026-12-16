@@ -135,3 +135,12 @@ def test_claude_code_provider_with_fake_cli(tmp_path, monkeypatch):
     p = llm.get_provider("auto")
     assert p.name == "claude-code"
     assert p.structured("sys", "hello", Review).score == 80
+
+
+def test_linkedin_gets_clear_message():
+    url = ("https://www.linkedin.com/jobs/search-results/?currentJobId=4502782295&eBP=X"
+           "&keywords=robotics%20engineer")
+    assert job.linkedin_job_id(url) == "4502782295"
+    assert job.linkedin_job_id("https://www.linkedin.com/jobs/view/robotics-engineer-at-acme-123456") == "123456"
+    with pytest.raises(job.LoginWall, match="jobs/view/4502782295"):
+        job.fetch(url)

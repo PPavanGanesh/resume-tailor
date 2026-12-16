@@ -12,7 +12,7 @@ import html
 import json
 import re
 from dataclasses import dataclass
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import httpx
 
@@ -103,11 +103,32 @@ def _jsonld(page: str) -> tuple[str, str, str] | None:
     return None
 
 
+class LoginWall(FetchError):
+    """The site needs a login or blocks automated access; ask the user to paste the text."""
+
+
+def linkedin_job_id(url: str) -> str | None:
+    u = urlparse(url)
+    if "linkedin.com" not in u.netloc.lower():
+        return None
+    q = parse_qs(u.query)
+    if q.get("currentJobId"):
+        return q["currentJobId"][0]
+    m = re.search(r"/jobs/view/(?:[^/]*-)?(\d+)", u.path)
+    return m.group(1) if m else None
+
+
 def fetch(url: str, timeout: float = 20.0) -> Posting:
     u = urlparse(url)
     if u.scheme not in ("http", "https"):
         raise FetchError("job link must start with http:// or https://")
     host = u.netloc.lower()
+    if "linkedin.com" in host:
+        jid = linkedin_job_id(url)
+        where = f" (https://www.linkedin.com/jobs/view/{jid})" if jid else ""
+        raise LoginWall(f"LinkedIn doesn't allow automated access to job posts{where}. "
+                        "Open the post, copy the full description, and paste it when asked, "
+                        "or save it to a file and pass --jd-file job.txt.")
     with httpx.Client(headers={"User-Agent": UA}, follow_redirects=True, timeout=timeout) as client:
         try:
             if "greenhouse.io" in host or "gh_jid=" in u.query:
@@ -137,8 +158,8 @@ def fetch(url: str, timeout: float = 20.0) -> Posting:
     title = html.unescape(re.search(r"<title>(.*?)</title>", page, re.S | re.I).group(1).strip()) \
         if re.search(r"<title>", page, re.I) else ""
     if len(text) < 300 or re.search(r"(?i)sign in|log in to|join linkedin|enable javascript", text[:400]):
-        raise FetchError("couldn't read the posting from that page (it may need a login or JavaScript). "
-                         "Copy the job description into a file and pass --jd-file.")
+        raise LoginWall("couldn't read the posting from that page (it may need a login or JavaScript). "
+                        "Paste the description when asked, or save it to a file and pass --jd-file.")
     return Posting(url, title, "", text, "page")
 
 

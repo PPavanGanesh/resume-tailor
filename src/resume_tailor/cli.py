@@ -19,7 +19,7 @@ def main(argv: list[str] | None = None) -> int:
                     "then review it like a hiring manager and a recruiter would.")
     ap.add_argument("url", nargs="?", help="job posting link (Greenhouse, Lever, Ashby, or most career pages)")
     ap.add_argument("-r", "--resume", required=True, type=Path, help="master resume (.tex, Jake template style)")
-    ap.add_argument("--jd-file", type=Path, help="job description text file (for LinkedIn or pages that block bots)")
+    ap.add_argument("--jd-file", type=Path, help="job description text file, or - to read from stdin (for LinkedIn or pages that block bots)")
     ap.add_argument("-g", "--github", help="GitHub username whose public repos count as facts")
     ap.add_argument("-o", "--out", type=Path, default=Path("out"), help="output folder (default: out/)")
     ap.add_argument("--provider", default="auto", choices=["auto", "claude-code", "claude", "openai"],
@@ -40,9 +40,20 @@ def main(argv: list[str] | None = None) -> int:
     try:
         master = resume.parse(a.resume.read_text(encoding="utf-8"))
         if a.jd_file:
-            posting = job.from_text(a.jd_file.read_text(encoding="utf-8"), a.url or "")
+            text = sys.stdin.read() if str(a.jd_file) == "-" else a.jd_file.read_text(encoding="utf-8")
+            posting = job.from_text(text, a.url or "")
         else:
-            posting = job.fetch(a.url)
+            try:
+                posting = job.fetch(a.url)
+            except job.LoginWall as e:
+                if not sys.stdin.isatty():
+                    raise
+                print(f"{e}\n\nPaste the job description below, then press Ctrl-D "
+                      "(Ctrl-Z then Enter on Windows):", file=sys.stderr)
+                text = sys.stdin.read()
+                if len(text.strip()) < 200:
+                    raise job.FetchError("that description looks too short; try --jd-file") from None
+                posting = job.from_text(text, a.url)
         provider = None if a.offline else get_provider(a.provider, a.model, a.base_url)
         r = run(posting, master, provider, a.out, gh_user=a.github, make_pdf=not a.no_pdf,
                 reviews=not a.no_review)

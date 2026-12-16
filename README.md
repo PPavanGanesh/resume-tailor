@@ -88,7 +88,11 @@ text the tool hands it. Usage counts against your subscription's limits.
 # from a link (Greenhouse, Lever, and Ashby use their public APIs; other pages use schema.org/JobPosting or page text)
 resume-tailor <job-url> -r master.tex -g <github-username>
 
-# LinkedIn and some career sites block bots: paste the description into a file
+# always quote links: an unquoted & splits the command in your shell
+resume-tailor "https://jobs.lever.co/acme/1234?lever-source=x&y=z" -r master.tex
+
+# LinkedIn and some career sites block bots: you'll be asked to paste the description,
+# or pass it as a file (or - for stdin)
 resume-tailor --jd-file job.txt -r master.tex
 
 # force a provider
@@ -117,6 +121,13 @@ claude
 
 Claude runs the tool, summarizes the report, and can apply the reviewers' fixes for you, under the same
 no-invented-facts rule. You can also paste a job description instead of a link.
+
+### Troubleshooting
+
+- `ModuleNotFoundError: No module named 'resume_tailor'`: reinstall from the repo folder inside the
+  environment you run it from: `pip install -U pip && pip install -e .` (or `pip install .`).
+- `-r: command not found` or `[1] 12345` lines: the link wasn't quoted; wrap it in double quotes.
+- `Claude Code error ... logged in`: run `claude` once and log in, then retry.
 
 ### Resume format
 
