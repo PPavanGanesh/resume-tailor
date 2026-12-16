@@ -1,0 +1,162 @@
+%-------------------------
+% Resume in Latex
+% Author : Jake Gutierrez
+% Based off of: https://github.com/sb2nov/resume
+% License : MIT
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{fontawesome5}
+\usepackage{multicol}
+\setlength{\multicolsep}{-3.0pt}
+\setlength{\columnsep}{-1pt}
+\input{glyphtounicode}
+
+%----------FONT OPTIONS----------
+% serif
+% \usepackage{charter}
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.6in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1.19in}
+\addtolength{\topmargin}{-.7in}
+\addtolength{\textheight}{1.4in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large\bfseries
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & \textbf{\small #2} \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{1.001\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & \textbf{\small #2}\\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\renewcommand\labelitemi{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.0in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\begin{center}
+    {\Huge \scshape Alex Rivera} \\ \vspace{1pt}
+    Pittsburgh, PA \\ \vspace{1pt}
+    \small \faPhone\ 555-010-0000 ~
+    \href{mailto:alex@example.com}{\faEnvelope\ \underline{alex@example.com}} ~
+    \href{https://github.com/example}{\faGithub\ \underline{github.com/example}}
+    \vspace{-8pt}
+\end{center}
+
+\section{Summary}
+Robotics engineer focused on manipulation and perception, with research experience on real arms and mobile robots.
+
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Example State University}{Pittsburgh, PA}
+      {Master of Science in Robotics, GPA: 3.7/4}{Aug 2023 -- May 2025}
+      \small{Courses: Motion Planning, Computer Vision, Reinforcement Learning}
+  \resumeSubHeadingListEnd
+
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Programming}{: Python, C++, Bash} \\
+     \textbf{Robotics}{: ROS2, MoveIt, MuJoCo, Gazebo, OMPL} \\
+     \textbf{Learning}{: PyTorch, Imitation Learning, PPO, OpenCV}
+    }}
+ \end{itemize}
+ \vspace{-16pt}
+
+\section{Experience}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Graduate Researcher, Manipulation Lab}{Pittsburgh, PA}
+      {Example State University}{Jan 2024 -- May 2025}
+      \resumeItemListStart
+        \resumeItem{Trained a diffusion policy for bin picking on a UR5 from 400 teleoperated demonstrations, reaching \textbf{82\%} success on unseen objects.}
+        \resumeItem{Built a ROS2 perception node fusing RGB-D point clouds for 6-DoF grasp pose estimation at 15 Hz.}
+        \resumeItem{Wrote MuJoCo environments and domain randomization that cut the sim-to-real gap from 40\% to 12\%.}
+      \resumeItemListEnd
+    \resumeSubheading
+      {Software Intern}{Austin, TX}
+      {Example Robotics Inc}{May 2023 -- Aug 2023}
+      \resumeItemListStart
+        \resumeItem{Added CI tests for a C++ motion planning library, raising coverage from 55\% to 80\%.}
+        \resumeItem{Profiled and sped up collision checking by 3x using bounding-volume hierarchies.}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{RL for Quadruped Locomotion} $|$ \emph{PyTorch, PPO, MuJoCo}}{Fall 2024}
+          \resumeItemListStart
+            \resumeItem{Trained a PPO locomotion policy in MuJoCo that walks over rough terrain at 0.8 m/s.}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{Visual SLAM from Scratch} $|$ \emph{C++, OpenCV}}{Spring 2024}
+          \resumeItemListStart
+            \resumeItem{Implemented ORB feature tracking and pose-graph optimization; 2.1\% drift on KITTI sequence 00.}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+\section{Honors and Awards}
+ \resumeSubHeadingListStart
+   \resumeItem{\textbf{Best Poster}, Example Robotics Symposium 2024}
+ \resumeSubHeadingListEnd
+
+\end{document}

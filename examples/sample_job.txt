@@ -1,0 +1,12 @@
+Robot Learning Engineer - Example Dynamics
+
+We build general-purpose manipulation robots. You will train imitation learning and reinforcement learning policies and deploy them on real robot arms.
+
+Requirements
+- MS in Robotics, CS or a related field
+- Strong Python and PyTorch
+- Experience with imitation learning or reinforcement learning for manipulation
+- ROS2 and MuJoCo or Isaac Sim
+- Kubernetes and distributed training
+
+Nice to have: C++, computer vision, sim-to-real transfer.
