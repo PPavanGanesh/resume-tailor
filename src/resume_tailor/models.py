@@ -9,7 +9,8 @@ from pydantic import BaseModel, Field
 
 class JobProfile(BaseModel):
     company: str = Field(description="Hiring company name, or empty if unknown")
-    title: str = Field(description="Job title as posted")
+    title: str = Field(description="Job title as posted. If the text never states it, infer the most "
+                                   "likely title from the responsibilities (e.g. 'Robotics Engineer'). Never empty.")
     seniority: str = Field(description="intern, new grad, junior, mid, senior, staff, or unknown")
     domain: str = Field(description="One line on what the team builds")
     must_have: list[str] = Field(description="Hard requirements as short ATS keywords (tools, skills, degrees)")

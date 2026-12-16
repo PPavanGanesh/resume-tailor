@@ -63,7 +63,17 @@ Everything the guard did is listed in `report.md`.
 
 ## Install
 
-Requires Python 3.10+ and a TeX distribution with `pdflatex` (TeX Live, MacTeX, or MiKTeX).
+Requires Python 3.10+ and a TeX distribution with `pdflatex`:
+
+```bash
+# Ubuntu / Debian / WSL
+sudo apt install texlive-latex-base texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra
+# macOS
+brew install --cask mactex-no-gui
+# Windows: install MiKTeX from https://miktex.org
+```
+
+Then:
 
 ```bash
 pip install git+https://github.com/PPavanGanesh/resume-tailor

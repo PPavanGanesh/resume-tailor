@@ -73,9 +73,22 @@ class CompileError(RuntimeError):
     pass
 
 
+INSTALL_HINT = ("pdflatex not found. Install a TeX distribution and retry:\n"
+                "  Ubuntu/Debian: sudo apt install texlive-latex-base texlive-latex-extra "
+                "texlive-fonts-recommended texlive-fonts-extra\n"
+                "  macOS: brew install --cask mactex-no-gui\n"
+                "  Windows: install MiKTeX (https://miktex.org)\n"
+                "Or pass --no-pdf to write only the .tex file.")
+
+
+def check_pdflatex() -> None:
+    if not shutil.which("pdflatex"):
+        raise CompileError(INSTALL_HINT)
+
+
 def compile_pdf(tex_path: Path) -> tuple[Path, int]:
     if not shutil.which("pdflatex"):
-        raise CompileError("pdflatex not found. Install TeX Live (or MacTeX/MiKTeX), or use --no-pdf.")
+        raise CompileError(INSTALL_HINT)
     d = tex_path.parent
     r = None
     for _ in range(2):

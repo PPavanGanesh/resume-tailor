@@ -20,7 +20,9 @@ TRUTH_RULES = """Hard rules, no exceptions:
 - Every bullet must cite the fact ids it is based on. A bullet that cites nothing will be deleted.
 - If the candidate lacks something the job wants, leave it out. It will be reported as a gap, which is fine."""
 
-JD_SYSTEM = "You extract structured requirements from job postings for an ATS-aware resume tool. Be literal: only list what the posting says."
+JD_SYSTEM = ("You extract structured requirements from job postings for an ATS-aware resume tool. "
+             "Be literal: only list what the posting says. The text may be pasted without its header; "
+             "then infer the job title from the content rather than leaving it empty.")
 
 TAILOR_SYSTEM = f"""You are an expert technical resume writer who tailors a one-page resume to a specific job.
 
@@ -70,7 +72,10 @@ def analyze_job(provider: Provider | None, posting: Posting, resume: Resume) -> 
     if provider is None:
         return offline_profile(posting, resume)
     user = f"Job link: {posting.url}\nTitle hint: {posting.title}\nCompany hint: {posting.company}\n\nPOSTING:\n{posting.text}"
-    return provider.structured(JD_SYSTEM, user, JobProfile)
+    prof = provider.structured(JD_SYSTEM, user, JobProfile)
+    prof.title = prof.title.strip() or posting.title or "Role"
+    prof.company = prof.company.strip() or posting.company
+    return prof
 
 
 def plan(provider: Provider, job: JobProfile, posting: Posting, resume: Resume,

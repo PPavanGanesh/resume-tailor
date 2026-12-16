@@ -9,7 +9,7 @@ from pathlib import Path
 from . import __version__, job, resume
 from .llm import LLMError, get_provider
 from .pipeline import run
-from .render import CompileError
+from .render import CompileError, check_pdflatex
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -38,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     if not a.url and not a.jd_file:
         ap.error("give a job link or --jd-file")
     try:
+        if not a.no_pdf:
+            check_pdflatex()          # fail before spending any model calls
         master = resume.parse(a.resume.read_text(encoding="utf-8"))
         if a.jd_file:
             text = sys.stdin.read() if str(a.jd_file) == "-" else a.jd_file.read_text(encoding="utf-8")
