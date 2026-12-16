@@ -31,6 +31,24 @@ class Result:
     report: Path | None = None
 
 
+def diagnose_master(resume: Resume) -> str:
+    """Compile the untouched master to tell 'your file' problems from 'our output' problems."""
+    import tempfile
+
+    if not resume.source:
+        return ""
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "master.tex"
+        p.write_text(resume.source, encoding="utf-8")
+        try:
+            compile_pdf(p)
+        except CompileError:
+            return ("Your master resume also fails to compile on its own, so fix it first "
+                    "(run pdflatex on it and read the first error).")
+    return ("Your master resume compiles on its own, so this is a resume-tailor bug. Please open an issue "
+            "with the error above and the lines around it in the tailored resume.tex.")
+
+
 def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:40] or "job"
 
@@ -71,7 +89,10 @@ def run(posting: Posting, resume: Resume, provider: Provider | None, out_root: P
         "flags": [asdict(f) for f in draft.flags]}, indent=2), encoding="utf-8")
     if make_pdf:
         log("Compiling and fitting to one page...")
-        pdf, pages = compile_pdf(tex)
+        try:
+            pdf, pages = compile_pdf(tex)
+        except CompileError as e:
+            raise CompileError(f"{e}\n{diagnose_master(resume)}") from None
         while pages > 1:
             what = trim_once(draft)
             if what is None:

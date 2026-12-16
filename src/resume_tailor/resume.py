@@ -60,6 +60,7 @@ class Resume:
     preamble: str             # everything up to and including \begin{document}
     header: str               # the \begin{center}...\end{center} block (or whatever precedes sections)
     sections: list[Section]
+    source: str = ""          # the original file, for diagnostics
 
     def section(self, *names: str) -> Section | None:
         for s in self.sections:
@@ -175,4 +176,4 @@ def parse(tex: str) -> Resume:
         else:
             sec = Section(name, "text", raw)
         sections.append(sec)
-    return Resume(preamble=preamble, header=header.strip("\n"), sections=sections)
+    return Resume(preamble=preamble, header=header.strip("\n"), sections=sections, source=tex)
