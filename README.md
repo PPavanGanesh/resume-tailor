@@ -7,6 +7,8 @@ reviewed the way a hiring manager and a recruiter would read it.
 resume-tailor https://job-boards.greenhouse.io/acme/jobs/123 --resume master.tex --github your-username
 ```
 
+Example output (illustrative):
+
 ```
 Reading public repos for your-username...
 Reading the job posting...
@@ -141,6 +143,10 @@ have ever written; the tool picks from it. Sections it does not recognise (award
 - [ ] Interview prep for shortlisted roles: likely questions from the posting, mapped to your own stories
 - [ ] Cover letter from the same fact base, same guard
 - [ ] Markdown and JSON Resume input
+
+## Credits
+
+The example resume uses [Jake Gutierrez's resume template](https://github.com/jakegut/resume) (MIT). The person in it is fictional.
 
 ## License
 
