@@ -55,6 +55,8 @@ def run(posting: Posting, resume: Resume, provider: Provider | None, out_root: P
     log("Tailoring..." if provider else "Selecting bullets (offline mode, no rewriting)...")
     plan = tailor.plan(provider, job, posting, resume, repos) if provider else tailor.offline_plan(job, resume, posting.text)
     draft = tailor.apply_guard(plan, job, resume, repos)
+    if provider:
+        log(f"  (model via {provider.name})")
     errs = sum(1 for f in draft.flags if f.level == "error")
     log(f"  truth guard: {errs} fixes, {len(draft.flags) - errs} warnings")
 

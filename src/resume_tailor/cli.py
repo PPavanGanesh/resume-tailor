@@ -22,9 +22,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--jd-file", type=Path, help="job description text file (for LinkedIn or pages that block bots)")
     ap.add_argument("-g", "--github", help="GitHub username whose public repos count as facts")
     ap.add_argument("-o", "--out", type=Path, default=Path("out"), help="output folder (default: out/)")
-    ap.add_argument("--provider", default="claude", choices=["claude", "openai"],
-                    help="claude (default) or any OpenAI-compatible endpoint, such as Ollama")
-    ap.add_argument("--model", help="model id (default: claude-opus-5-5 for claude)")
+    ap.add_argument("--provider", default="auto", choices=["auto", "claude-code", "claude", "openai"],
+                    help="auto (default): Anthropic API if ANTHROPIC_API_KEY is set, else Claude Code. "
+                         "claude-code: runs `claude -p`, uses your Claude subscription. "
+                         "claude: Anthropic API. openai: any OpenAI-compatible endpoint, such as Ollama")
+    ap.add_argument("--model", help="model id or alias (claude API default: claude-opus-5-5; "
+                                    "claude-code default: your Claude Code model)")
     ap.add_argument("--base-url", help="base URL for --provider openai (e.g. http://localhost:11434/v1)")
     ap.add_argument("--offline", action="store_true", help="no model: keyword-based selection, no rewriting")
     ap.add_argument("--no-review", action="store_true", help="skip the two reviewer passes")

@@ -113,3 +113,25 @@ def test_jsonld_extraction():
             '</script></html>')
     title, company, text = job._jsonld(page)
     assert (title, company) == ("Robotics Engineer", "Acme") and "- ROS2" in text
+
+
+def test_claude_code_provider_with_fake_cli(tmp_path, monkeypatch):
+    from resume_tailor import llm
+
+    fake = tmp_path / "claude"
+    fake.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json, sys\n"
+        "args = sys.argv[1:]\n"
+        "assert '-p' in args and '--json-schema' in args and sys.stdin.read()\n"
+        "schema = json.loads(args[args.index('--json-schema') + 1])\n"
+        "assert 'score' in schema['properties']\n"
+        "print(json.dumps({'type': 'result', 'is_error': False, 'result': '', 'structured_output': {\n"
+        "  'score': 80, 'verdict': 'ok', 'strengths': [], 'issues': [], 'questions_to_ask_candidate': []}}))\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{__import__('os').environ['PATH']}")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    p = llm.get_provider("auto")
+    assert p.name == "claude-code"
+    assert p.structured("sys", "hello", Review).score == 80

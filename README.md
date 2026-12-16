@@ -67,7 +67,18 @@ Requires Python 3.10+ and a TeX distribution with `pdflatex` (TeX Live, MacTeX, 
 pip install git+https://github.com/PPavanGanesh/resume-tailor
 ```
 
-Sign in to the Anthropic API with `ant auth login`, or set `ANTHROPIC_API_KEY`.
+### Pick how it talks to Claude
+
+| You have | Use | Setup |
+|---|---|---|
+| A Claude Pro or Max subscription | **Claude Code** (no API key) | Install [Claude Code](https://claude.com/claude-code) and run `claude` once to log in |
+| An Anthropic API account | **Anthropic API** | `ant auth login`, or set `ANTHROPIC_API_KEY` |
+| Neither | `--offline` or a local model | See below |
+
+With the default `--provider auto`, the tool uses the API when `ANTHROPIC_API_KEY` is set and Claude Code
+otherwise. Through Claude Code each step runs as a headless `claude -p` call with a JSON schema, in an
+empty temporary folder with file, shell, and web tools turned off, so it only sees the resume and posting
+text the tool hands it. Usage counts against your subscription's limits.
 
 ## Usage
 
@@ -78,7 +89,11 @@ resume-tailor <job-url> -r master.tex -g <github-username>
 # LinkedIn and some career sites block bots: paste the description into a file
 resume-tailor --jd-file job.txt -r master.tex
 
-# no API key: keyword-based selection, no rewriting, still compiles and runs the ATS check
+# force a provider
+resume-tailor <job-url> -r master.tex --provider claude-code   # your Claude subscription
+resume-tailor <job-url> -r master.tex --provider claude        # Anthropic API
+
+# no model at all: keyword-based selection, no rewriting, still compiles and runs the ATS check
 resume-tailor --jd-file job.txt -r master.tex --offline
 
 # any OpenAI-compatible endpoint, e.g. a local model through Ollama
@@ -87,6 +102,19 @@ resume-tailor <job-url> -r master.tex --provider openai --base-url http://localh
 ```
 
 Try it on the fictional example: `resume-tailor --jd-file examples/sample_job.txt -r examples/sample_resume.tex --offline`.
+
+### Inside Claude Code
+
+The repo ships a `/tailor` skill. Clone it, `pip install -e .`, put your resume at `master.tex`
+(or set `RESUME_TAILOR_RESUME`), then:
+
+```
+claude
+> /tailor https://jobs.lever.co/acme/1234
+```
+
+Claude runs the tool, summarizes the report, and can apply the reviewers' fixes for you, under the same
+no-invented-facts rule. You can also paste a job description instead of a link.
 
 ### Resume format
 
