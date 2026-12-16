@@ -144,3 +144,15 @@ def test_linkedin_gets_clear_message():
     assert job.linkedin_job_id("https://www.linkedin.com/jobs/view/robotics-engineer-at-acme-123456") == "123456"
     with pytest.raises(job.LoginWall, match="jobs/view/4502782295"):
         job.fetch(url)
+
+
+def test_clean_preamble_merges_duplicate_packages():
+    from resume_tailor.render import clean_preamble
+
+    pre = ("\\documentclass{article}\n\\usepackage[hidelinks]{hyperref}\n\\usepackage{enumitem}\n"
+           "% \\usepackage{hyperref}\n\\usepackage[pdftex]{hyperref}\n\\begin{document}")
+    out = clean_preamble(pre)
+    assert "\\usepackage[hidelinks,pdftex]{hyperref}" in out
+    assert out.count("{hyperref}") == 3          # merged line + old commented + newly commented
+    assert "\n% \\usepackage[pdftex]{hyperref}" in out
+    assert clean_preamble("\\usepackage{a}\n\\usepackage{b}\n") == "\\usepackage{a}\n\\usepackage{b}\n"

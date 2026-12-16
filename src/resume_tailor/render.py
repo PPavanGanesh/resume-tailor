@@ -44,9 +44,49 @@ def _entries_section(name: str, ds: list[DraftEntry], icons: bool) -> str:
     return f"\\section{{{name}}}\n  \\resumeSubHeadingListStart\n{body}  \\resumeSubHeadingListEnd\n"
 
 
+_USEPKG = re.compile(r"^[ \t]*\\usepackage(?:\[([^\]]*)\])?\{([^}]*)\}[^\n]*$", re.M)
+
+
+def clean_preamble(pre: str) -> str:
+    """Merge repeated \\usepackage lines for the same package.
+
+    Loading a package twice with different options (often hyperref) is a fatal
+    "Option clash" in LaTeX. Keep the first load, with the union of all options.
+    """
+    pre_nc = "\n".join(re.sub(r"(?<!\\)%.*$", "", ln) for ln in pre.splitlines())
+    seen: dict[str, list[str]] = {}
+    for m in _USEPKG.finditer(pre_nc):
+        for pkg in (x.strip() for x in m.group(2).split(",")):
+            opts = [o.strip() for o in (m.group(1) or "").split(",") if o.strip()]
+            seen.setdefault(pkg, [])
+            seen[pkg] += [o for o in opts if o not in seen[pkg]]
+    dupes = {p for p in seen if len(re.findall(r"\\usepackage(?:\[[^\]]*\])?\{[^}]*\b" + re.escape(p) + r"\b[^}]*\}",
+                                                 pre_nc)) > 1}
+    if not dupes:
+        return pre
+    done: set[str] = set()
+    out = []
+    for line in pre.splitlines(keepends=True):
+        code = re.sub(r"(?<!\\)%.*$", "", line)
+        m = _USEPKG.match(code.rstrip("\n"))
+        pkgs = [x.strip() for x in m.group(2).split(",")] if m else []
+        if m and len(pkgs) == 1 and pkgs[0] in dupes:
+            pkg = pkgs[0]
+            if pkg in done:
+                out.append("% " + line if line.strip() else line)        # later load: commented out
+                continue
+            done.add(pkg)
+            opts = seen[pkg]
+            out.append(f"\\usepackage{'[' + ','.join(opts) + ']' if opts else ''}{{{pkg}}}"
+                       f"  % merged by resume-tailor\n")
+            continue
+        out.append(line)
+    return "".join(out)
+
+
 def render(resume: Resume, draft: Draft) -> str:
     icons = "fontawesome" in resume.preamble
-    out = [resume.preamble, "\n", resume.header, "\n\n"]
+    out = [clean_preamble(resume.preamble), "\n", resume.header, "\n\n"]
     for s in resume.sections:
         k = s.key
         if any(w in k for w in ("summary", "objective", "profile")):
@@ -96,8 +136,12 @@ def compile_pdf(tex_path: Path) -> tuple[Path, int]:
                            cwd=d, capture_output=True, text=True)
     pdf = tex_path.with_suffix(".pdf")
     if r is None or r.returncode != 0 or not pdf.exists():
-        tail = "\n".join((r.stdout if r else "").splitlines()[-25:])
-        raise CompileError(f"pdflatex failed:\n{tail}")
+        log = (r.stdout if r else "").splitlines()
+        errs = [i for i, ln in enumerate(log) if ln.startswith("!")]
+        snippet = "\n".join(log[errs[0]:errs[0] + 6]) if errs else "\n".join(log[-15:])
+        raise CompileError(f"pdflatex failed on {tex_path}:\n{snippet}\n"
+                           f"Full log: {tex_path.with_suffix('.log')}. Check that your master resume "
+                           "compiles on its own; the tailored .tex is kept so you can fix it by hand.")
     for ext in (".aux", ".log", ".out"):
         tex_path.with_suffix(ext).unlink(missing_ok=True)
     from pypdf import PdfReader

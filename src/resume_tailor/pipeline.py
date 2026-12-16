@@ -66,6 +66,9 @@ def run(posting: Posting, resume: Resume, provider: Provider | None, out_root: P
     res = Result(out, tex, None, None, job, draft, None, None, None)
 
     tex.write_text(render(resume, draft), encoding="utf-8")
+    (out / "plan.json").write_text(json.dumps({
+        "job": job.model_dump(), "plan": plan.model_dump(),
+        "flags": [asdict(f) for f in draft.flags]}, indent=2), encoding="utf-8")
     if make_pdf:
         log("Compiling and fitting to one page...")
         pdf, pages = compile_pdf(tex)
